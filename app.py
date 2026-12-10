@@ -7,7 +7,7 @@ import streamlit as st
 # CONFIGURATION
 # -----------------------------------
 
-API_URL = "https://knowledge-ai-assitant-1.onrender.com"
+API_URL = "https://knowledge-ai-assitant-1.onrender.com/chat"
 
 st.set_page_config(
     page_title="Knowledge AI Assistant",
