@@ -29,19 +29,41 @@ CHAT_MODEL = os.getenv(
 
 TOP_K = int(os.getenv("TOP_K", "4"))
 
-embeddings = OllamaEmbeddings(
-    model=EMBEDDING_MODEL
+# Ollama URL: local by default, Cloudflare URL on Render
+OLLAMA_BASE_URL = os.getenv(
+    "OLLAMA_BASE_URL",
+    "http://127.0.0.1:11434"
+).rstrip("/")
+
+# Gateway authentication
+GATEWAY_API_KEY = os.getenv("GATEWAY_API_KEY")
+
+OLLAMA_CLIENT_KWARGS = (
+    {"headers": {"x-api-key": GATEWAY_API_KEY}}
+    if GATEWAY_API_KEY
+    else {}
 )
 
+# Embedding model
+embeddings = OllamaEmbeddings(
+    model=EMBEDDING_MODEL,
+    base_url=OLLAMA_BASE_URL,
+    client_kwargs=OLLAMA_CLIENT_KWARGS
+)
+
+# ChromaDB
 vector_store = Chroma(
     collection_name=COLLECTION,
     persist_directory=VECTOR_DIR,
     embedding_function=embeddings
 )
 
+# Chat model
 llm = ChatOllama(
     model=CHAT_MODEL,
-    temperature=0
+    temperature=0,
+    base_url=OLLAMA_BASE_URL,
+    client_kwargs=OLLAMA_CLIENT_KWARGS
 )
 
 
